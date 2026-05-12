@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Óptica - Física IV IPN</title>
+  <style>
+    :root{--guinda:#6F1D46;--oro:#D4AF37;--gris-claro:#f8f9fa;--verde:#28a745;--rojo:#dc3545;--azul:#1f6feb}
+    *{box-sizing:border-box}
+    body,html{margin:0;padding:0;height:100%;font-family:'Segoe UI',Arial,sans-serif;background:white;overflow:hidden;color:#222}
+    .slide-container{height:100vh;width:100%;display:flex;transition:transform .45s ease}
+    .slide{min-width:100%;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:38px 60px 75px;position:relative;overflow:auto}
+    .header-line{width:100%;max-width:1120px;border-bottom:2px solid var(--guinda);text-align:left;margin-bottom:24px}
+    .header-line h1{color:var(--guinda);margin:0 0 8px;font-size:2.1rem}
+    .content-box{background:var(--gris-claro);border-left:5px solid var(--guinda);padding:16px;border-radius:8px;margin-bottom:15px;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1120px;width:100%}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1120px;width:100%}
+    .hotspot{position:absolute;width:30px;height:30px;background:var(--oro);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:bold;font-size:.85rem;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:.2s;z-index:10}
+    .hotspot:hover{transform:scale(1.18);background:var(--guinda)}
+    .diagram{border:2px solid var(--guinda);height:330px;background:#f7f7f7;border-radius:10px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .espectro-container{width:100%;height:260px;border:1px solid #ddd;border-radius:10px;position:relative;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+    .onda{width:85%;height:24px;margin:12px 0;border-radius:12px;opacity:.92;background:linear-gradient(90deg,violet,indigo,blue,green,yellow,orange,red)}
+    .quiz-table{width:100%;max-width:1120px;border-collapse:collapse;background:white;font-size:.86rem;text-align:left}
+    .quiz-table th{background-color:var(--guinda);color:white;padding:9px}
+    .quiz-table td{padding:7px;border-bottom:1px solid #ddd;vertical-align:top}
+    .option-btn{background:white;border:1px solid #bbb;padding:4px 8px;cursor:pointer;border-radius:5px;margin:2px 5px 2px 0;transition:.2s;font-size:.82rem}
+    .option-btn:hover{border-color:var(--guinda)}
+    .correct{background-color:#d4edda!important;color:#155724;border-color:#c3e6cb;font-weight:bold}
+    .incorrect{background-color:#f8d7da!important;color:#721c24;border-color:#f5c6cb}
+    .fv-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:1120px;text-align:left}
+    .fv-item{display:flex;align-items:center;margin-bottom:10px;font-size:.9rem;line-height:1.35}
+    .fv-box{width:25px;height:25px;border:1px solid #666;margin-right:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;background:white}
+    .fv-choice{display:flex;gap:6px;margin-right:10px;flex-shrink:0}
+    .fv-mini{width:28px;height:24px;border:1px solid #999;border-radius:4px;cursor:pointer;background:white;font-weight:bold}
+    .selected-v{background-color:var(--verde)!important;color:white!important;border-color:var(--verde)!important}
+    .selected-f{background-color:var(--rojo)!important;color:white!important;border-color:var(--rojo)!important}
+    .fill-wrap{background:var(--gris-claro);padding:24px;border-radius:8px;border-left:5px solid var(--guinda);width:100%;max-width:1120px}
+    .fill-item{text-align:left;width:100%;margin-bottom:10px;font-size:.96rem;line-height:1.5}
+    .fill-input{border:none;border-bottom:2px solid var(--oro);background:white;outline:none;padding:3px 6px;font-size:.95rem;color:var(--guinda);font-weight:bold;width:160px;text-align:center;border-radius:3px}
+    .fill-input.is-correct{border-bottom-color:var(--verde);color:var(--verde)}
+    .fill-input.is-wrong{border-bottom-color:var(--rojo);color:var(--rojo)}
+    .imagina-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;max-width:1120px}
+    .imagina-box{background:#fff;padding:18px;border-left:5px solid var(--guinda);box-shadow:0 4px 10px rgba(0,0,0,.06);text-align:left;border-radius:8px}
+    .imagina-box h3{color:var(--guinda);margin-top:0;font-size:1.05rem;border-bottom:1px solid #eee;padding-bottom:8px}
+    .col-input{width:38px;margin:0 5px}
+    .nav-bar{position:fixed;bottom:16px;display:flex;gap:12px;z-index:100;left:50%;transform:translateX(-50%);align-items:center;background:rgba(255,255,255,.92);padding:8px 12px;border-radius:28px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+    .btn{background:var(--guinda);color:white;border:none;padding:10px 22px;border-radius:20px;cursor:pointer;font-weight:bold}
+    .btn:hover{background:#8a2759}
+    .score-pill{background:#fff7df;border:1px solid var(--oro);border-radius:20px;padding:8px 13px;font-weight:bold;color:var(--guinda)}
+    .footer-tag{position:absolute;bottom:10px;right:20px;font-size:.8rem;color:#777}
+    .slide-count{position:fixed;top:14px;right:18px;z-index:120;background:var(--guinda);color:white;border-radius:20px;padding:8px 14px;font-weight:bold;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+    svg text{font-family:'Segoe UI',Arial,sans-serif}
+
+    .lab-panel{width:100%;max-width:1120px;background:#fff;border:1px solid rgba(111,29,70,.25);border-radius:14px;padding:18px;box-shadow:0 5px 18px rgba(0,0,0,.07);text-align:left}
+    .lab-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+    .lab-btn{border:1px solid var(--guinda);background:white;color:var(--guinda);border-radius:18px;padding:8px 14px;font-weight:700;cursor:pointer}
+    .lab-btn.active,.lab-btn:hover{background:var(--guinda);color:white}
+    .lab-stage{height:330px;border-radius:12px;background:linear-gradient(180deg,#ffffff,#f7f4f6);border:1px solid #ead7df;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+    .lab-note{background:#fff7df;border-left:5px solid var(--oro);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:.95rem}
+    .slider-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-weight:600;color:var(--guinda)}
+    .slider-row input{accent-color:var(--guinda);min-width:220px}
+    @media(max-width:900px){.slide{padding:28px 24px 80px}.grid-2,.grid-3,.fv-grid,.imagina-grid{grid-template-columns:1fr}.header-line h1{font-size:1.7rem}.quiz-table{font-size:.75rem}.option-btn{font-size:.72rem}}
+  
+    .big-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:28px;padding:22px 34px;border-radius:22px;background:linear-gradient(135deg,var(--vino),#a10b55);color:#fff;text-decoration:none;font-weight:900;font-size:1.55rem;box-shadow:0 18px 35px rgba(111,29,70,.25);border:3px solid rgba(212,175,55,.55);cursor:pointer;font-family:inherit}
+    .big-cta:hover{transform:translateY(-2px);filter:brightness(1.05)}
+</style>
+</head>
+<body>
+  <div class="slide-count" id="slideCounter">1 / 13</div>
+  <div class="slide-container" id="slider">
+    <section class="slide" style="background:linear-gradient(135deg,var(--guinda) 0%,#8a2759 55%,#2b1020 100%);color:white;text-align:center;overflow:hidden">
+      <div style="width:100%;max-width:900px;border:2px solid rgba(212,175,55,.75);border-radius:28px;padding:75px 45px;background:rgba(255,255,255,.06);box-shadow:0 20px 50px rgba(0,0,0,.22)">
+        <p style="margin:0 0 18px;letter-spacing:3px;text-transform:uppercase;color:var(--oro);font-weight:bold;font-size:1.05rem">Física IV</p>
+        <h1 style="font-size:5rem;margin:0;color:white;line-height:1.05;text-shadow:0 6px 18px rgba(0,0,0,.25)">ÓPTICA</h1>
+        <div style="width:180px;height:6px;background:var(--oro);border-radius:20px;margin:30px auto"></div>
+        <h2 style="margin:0;font-size:1.65rem;font-weight:600">Presentación interactiva</h2>
+        <p style="margin:18px 0 0;font-size:1.1rem;opacity:.92">Instituto Politécnico Nacional · CECyT 2 “Miguel Bernard”</p>
+      </div>
+    </section>
+
+
+    <section class="slide">
+      <div class="header-line"><h1>1. Naturaleza de la luz</h1></div>
+      <div class="grid-2">
+        <div class="content-box"><h3>Teoría corpuscular y teoría ondulatoria</h3><p>Newton explicó la luz como partículas o corpúsculos. Huygens la explicó como una onda. Actualmente se acepta su naturaleza dual: se comporta como onda y como partícula.</p></div>
+        <div class="content-box"><h3>Fenómenos principales</h3><p>La luz presenta propagación rectilínea, reflexión, refracción, interferencia, difracción, dispersión y polarización.</p></div>
+      </div>
+      <div class="grid-3" style="margin-top:18px">
+        <div class="content-box"><b>Onda:</b> explica interferencia y difracción.</div>
+        <div class="content-box"><b>Partícula:</b> explica el efecto fotoeléctrico.</div>
+        <div class="content-box"><b>Velocidad:</b> en el vacío es aproximadamente 3.0 × 10⁸ m/s.</div>
+      </div>
+    </section>
+
+
+    <section class="slide">
+      <div class="header-line"><h1>2. Divisiones de la óptica</h1></div>
+      <div class="grid-2">
+        <div class="content-box"><h3>Óptica geométrica</h3><p>Estudia la luz mediante rayos. Se usa para analizar espejos, lentes e instrumentos ópticos.</p></div>
+        <div class="content-box"><h3>Óptica física</h3><p>Estudia la luz como onda: interferencia, difracción y polarización.</p></div>
+        <div class="content-box"><h3>Óptica cuántica</h3><p>Analiza la luz como fotones y su interacción con la materia.</p></div>
+        <div class="content-box"><h3>Fotometría</h3><p>Mide la luz percibida por el ojo humano, como flujo luminoso e iluminación.</p></div>
+      </div>
+    </section>
+
+
+    <section class="slide">
+      <div class="header-line"><h1>3. Reflexión y espejos</h1></div>
+      <div class="grid-2">
+        <div class="diagram">
+          <svg width="100%" height="100%" viewBox="0 0 500 330">
+            <line x1="60" y1="250" x2="440" y2="250" stroke="#666" stroke-width="3"/>
+            <line x1="250" y1="50" x2="250" y2="250" stroke="#999" stroke-dasharray="6 6"/>
+            <path d="M110 120 L250 250" stroke="#1f6feb" stroke-width="4" marker-end="url(#arrow)"/>
+            <path d="M250 250 L390 120" stroke="#dc3545" stroke-width="4" marker-end="url(#arrow)"/>
+            <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#333"/></marker></defs>
+            <text x="105" y="105" fill="#1f6feb" font-weight="700">Rayo incidente</text>
+            <text x="330" y="105" fill="#dc3545" font-weight="700">Rayo reflejado</text>
+            <text x="265" y="160" fill="#555">Normal</text>
+          </svg>
+        </div>
+        <div>
+          <div class="content-box"><h3>Ley de la reflexión</h3><p>El ángulo de incidencia es igual al ángulo de reflexión, medidos respecto a la normal.</p></div>
+          <div class="content-box"><h3>Espejos</h3><p><b>Plano:</b> imagen virtual, derecha y del mismo tamaño.<br><b>Cóncavo:</b> puede formar imágenes reales o virtuales.<br><b>Convexo:</b> forma imágenes virtuales, derechas y menores.</p></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="slide">
+      <div class="header-line"><h1>4. Refracción y lentes</h1></div>
+      <div class="grid-2">
+        <div>
+          <div class="content-box"><h3>Refracción</h3><p>Es el cambio de dirección que sufre la luz al pasar de un medio a otro con diferente índice de refracción.</p></div>
+          <div class="content-box"><p><b>Lentes convergentes:</b> concentran los rayos hacia el foco.</p><p><b>Lentes divergentes:</b> separan los rayos como si provinieran de un foco.</p></div>
+        </div>
+        <div class="diagram">
+          <svg width="100%" height="100%" viewBox="0 0 500 330">
+            <line x1="40" y1="165" x2="460" y2="165" stroke="#999" stroke-width="2"/>
+            <path d="M235 55 Q270 165 235 275 Q205 165 235 55" fill="#dbeafe" stroke="#6F1D46" stroke-width="4"/>
+            <line x1="50" y1="95" x2="240" y2="140" stroke="#1f6feb" stroke-width="3"/><line x1="50" y1="165" x2="240" y2="165" stroke="#1f6feb" stroke-width="3"/><line x1="50" y1="235" x2="240" y2="190" stroke="#1f6feb" stroke-width="3"/>
+            <line x1="240" y1="140" x2="420" y2="165" stroke="#dc3545" stroke-width="3"/><line x1="240" y1="165" x2="420" y2="165" stroke="#dc3545" stroke-width="3"/><line x1="240" y1="190" x2="420" y2="165" stroke="#dc3545" stroke-width="3"/>
+            <circle cx="420" cy="165" r="5" fill="#D4AF37"/><text x="395" y="148" fill="#6F1D46" font-weight="700">Foco</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="slide">
+      <div class="header-line"><h1>5. El ojo y la visión</h1></div>
+      <div class="grid-2">
+        <div class="diagram">
+          <svg width="100%" height="100%" viewBox="0 0 500 330">
+            <ellipse cx="250" cy="165" rx="185" ry="105" fill="#fff" stroke="#6F1D46" stroke-width="4"/>
+            <path d="M95 165 Q130 105 170 165 Q130 225 95 165" fill="#dbeafe" stroke="#1f6feb" stroke-width="3"/>
+            <ellipse cx="190" cy="165" rx="22" ry="55" fill="#fde68a" stroke="#D4AF37" stroke-width="3"/>
+            <path d="M50 120 L190 155 L410 165" stroke="#dc3545" stroke-width="3" fill="none"/><path d="M50 210 L190 175 L410 165" stroke="#1f6feb" stroke-width="3" fill="none"/>
+            <text x="96" y="90" fill="#6F1D46" font-weight="700">Córnea</text><text x="166" y="92" fill="#6F1D46" font-weight="700">Cristalino</text><text x="382" y="145" fill="#6F1D46" font-weight="700">Retina</text>
+          </svg>
+        </div>
+        <div class="content-box">
+          <h3>Defectos visuales</h3>
+          <p><b>Miopía:</b> se corrige con lente divergente o bicóncava.</p>
+          <p><b>Hipermetropía:</b> se corrige con lente convergente o biconvexa.</p>
+          <p><b>Presbicia:</b> dificultad para enfocar de cerca; puede corregirse con lentes bifocales o progresivos.</p>
+          <p><b>Astigmatismo:</b> se corrige con lentes cilíndricas.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="slide">
+      <div class="header-line"><h1>6. Óptica física y espectro electromagnético</h1></div>
+      <div class="grid-2">
+        <div>
+          <div class="content-box"><p><b>Difracción:</b> desviación o expansión de una onda al pasar por una abertura o rodear un obstáculo.</p><p><b>Polarización:</b> selección de una dirección de vibración de una onda transversal.</p></div>
+          <div class="content-box"><p><b>Colores primarios de la luz:</b> rojo, verde y azul (RGB). Su mezcla aditiva puede producir luz blanca.</p></div>
+        </div>
+        <div class="espectro-container">
+          <div class="onda"></div>
+          <div style="display:flex;justify-content:space-between;width:85%;font-size:.9rem"><span>Violeta ≈ 380 nm</span><span>Rojo ≈ 700 nm</span></div>
+          <p style="text-align:center;margin-top:18px">El espectro visible es solo una pequeña parte del espectro electromagnético.</p>
+        </div>
+      </div>
+    </section>
+
+
+
+    <section class="slide">
+      <div class="header-line"><h1>7. Laboratorio interactivo de óptica</h1></div>
+      <div class="lab-panel">
+        <div class="lab-controls">
+          <button class="lab-btn active" onclick="mostrarLab('reflexion',this)">Reflexión</button>
+          <button class="lab-btn" onclick="mostrarLab('refraccion',this)">Refracción</button>
+          <button class="lab-btn" onclick="mostrarLab('lentes',this)">Lentes</button>
+          <button class="lab-btn" onclick="mostrarLab('espectro',this)">Espectro</button>
+        </div>
+        <div class="lab-stage" id="labStage"></div>
+        <div class="slider-row" id="labSliderRow">
+          <span id="labSliderLabel">Ángulo de incidencia:</span>
+          <input id="labSlider" type="range" min="15" max="70" value="42" oninput="actualizarLab()">
+          <span id="labSliderValue">42°</span>
+        </div>
+        <div class="lab-note" id="labNote">En la reflexión, el ángulo de incidencia y el ángulo de reflexión son iguales cuando se miden desde la normal.</div>
+      </div>
+      <div class="footer-tag">IPN - ÓPTICA</div>
+    </section>
+
+    <section class="slide">
+      <div class="center-card">
+        <span class="badge">Actividad final</span>
+        <h1>Cuestionario final de óptica</h1>
+        <p class="lead">Abre la página del cuestionario para responderlo completo. Al finalizar te mostrará tu calificación en <strong>0 a 50 puntos</strong> y el promedio de <strong>0 a 10</strong>. Solo tendrás <strong>2 oportunidades</strong>.</p>
+        <button type="button" class="big-cta" onclick="abrirCuestionario()">Clic aquí para el cuestionario</button>
+      </div>
+      <div class="footer-tag">IPN - ÓPTICA</div>
+    </section>
+  </div>
+
+  <div class="nav-bar">
+    <button class="btn" onclick="mover(-1)">Anterior</button>
+    <div class="score-pill">Usa ← → para avanzar</div>
+    <button class="btn" onclick="mover(1)">Siguiente</button>
+  </div>
+
+  <script>
+    let slideActual=0;const contenedor=document.getElementById('slider');const slides=document.querySelectorAll('.slide');
+    const respuestas={};
+    const mcq=[
+      ['¿Quién propuso la teoría corpuscular de la luz?',['Huygens','Newton','Maxwell'],1],
+      ['¿Cuál es la velocidad aproximada de la luz en el vacío?',['3.0 × 10⁸ m/s','1.5 × 10⁸ m/s','340 m/s'],0],
+      ['¿Cuál es la unidad de iluminación en el SI?',['Candela','Lux','Newton'],1],
+      ['¿Qué tipo de lente corrige la miopía?',['Biconvexa','Bicóncava o divergente','Plana'],1],
+      ['¿Qué fenómeno demuestra el carácter ondulatorio de la luz?',['Interferencia','Propagación rectilínea','Sombra geométrica'],0],
+      ['La refracción ocurre cuando la luz...',['Cambia de dirección al pasar de un medio a otro','Rebota en una superficie','Desaparece'],0],
+      ['El índice de refracción se relaciona con...',['La rapidez de la luz en un medio','La masa del objeto','La temperatura corporal'],0],
+      ['Los colores primarios de la luz son...',['Rojo, verde y azul','Rojo, amarillo y azul','Blanco, negro y gris'],0],
+      ['¿Qué espejo forma imágenes virtuales, derechas y menores?',['Cóncavo','Convexo','Plano siempre mayor'],1],
+      ['¿Qué instrumento usa lentes para ampliar objetos pequeños?',['Microscopio','Barómetro','Dinamómetro'],0],
+      ['¿Qué fenómeno separa la luz blanca en colores?',['Dispersión','Evaporación','Conducción'],0],
+      ['¿Qué parte del ojo funciona como pantalla sensible a la luz?',['Retina','Iris','Córnea'],0],
+      ['¿Qué tipo de onda es la luz?',['Electromagnética transversal','Mecánica longitudinal','Sonora'],0],
+      ['La ley de Snell se aplica en...',['Refracción','Electrostática','Magnetismo de imanes'],0],
+      ['¿Cómo se llama la partícula de la luz?',['Fotón','Protón','Neutrón'],0]
+    ];
+    const fv=[
+      ['Newton defendió una explicación corpuscular de la luz.',true],['La luz se propaga en línea curva en todo medio uniforme.',false],['La interferencia es un fenómeno ondulatorio.',true],['El lux mide iluminación.',true],['Las lentes divergentes son más gruesas en el centro.',false],['El daltonismo es una dificultad para distinguir colores.',true],['Los rayos gamma suelen ser más penetrantes que los rayos X.',true],['El ángulo de reflexión es igual al ángulo de incidencia.',true],['La pupila se contrae cuando hay mucha luz.',true],['El color blanco refleja la mayoría de las radiaciones visibles.',true],['Römer realizó una medición temprana de la velocidad de la luz.',true],['La óptica cuántica estudia la luz como fotones.',true],['El arcoíris se relaciona con refracción, reflexión interna y dispersión.',true],['Las ondas de radio no son electromagnéticas.',false],['La hipermetropía se corrige con lente convergente.',true]
+    ];
+    const fills=[
+      ['31. La unidad de medida de la intensidad luminosa en el SI es la','candela'],['32. El fenómeno que ocurre cuando una onda rodea un obstáculo es la','difraccion'],['33. Los espejos que reflejan por su superficie interior se llaman','concavos'],['34. La ley que relaciona los senos de los ángulos de incidencia y refracción es la ley de','snell'],['35. La propiedad que demuestra que la luz es transversal se llama','polarizacion'],['36. El telescopio que utiliza un espejo cóncavo parabólico es el telescopio','reflector'],['37. La parte del ojo que cambia su curvatura para enfocar es el','cristalino'],['38. La radiación situada antes del violeta se llama','ultravioleta'],['39. La mezcla aditiva de rojo, verde y azul puede producir luz','blanca'],['40. La energía luminosa se transporta en partículas llamadas','fotones']
+    ];
+    const creative=[
+      {title:'41-43. Relación de columnas',html:`<p>A. Michelson-Morley | ( <input data-q="41" data-answer="c" class="fill-input col-input"> ) Teoría ondulatoria</p><p>B. Maxwell | ( <input data-q="42" data-answer="b" class="fill-input col-input"> ) Ondas electromagnéticas</p><p>C. Huygens | ( <input data-q="43" data-answer="a" class="fill-input col-input"> ) Experimento relacionado con el éter</p>`},
+      {title:'44-47. Anagramas ópticos',html:`<p>44. ZUL: <input data-q="44" data-answer="luz" class="fill-input"></p><p>45. AMIRSP: <input data-q="45" data-answer="prisma" class="fill-input"></p><p>46. OJFTON: <input data-q="46" data-answer="foton" class="fill-input"></p><p>47. EETLNE: <input data-q="47" data-answer="lente" class="fill-input"></p>`},
+      {title:'48-50. Acertijos de óptica',html:`<p>48. “Soy invisible, pero caliento tus manos ante una hoguera”. R: <input data-q="48" data-answer="infrarroja" class="fill-input" style="width:220px"></p><p>49. “Pinto siete colores en el cielo después de la lluvia”. R: <input data-q="49" data-answer="arcoiris" class="fill-input" style="width:220px"></p><p>50. “Te imito cuando te pones frente a mí”. R: <input data-q="50" data-answer="espejo" class="fill-input" style="width:220px"></p>`}
+    ];
+    function norm(s){return String(s).toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+    function setRespuesta(q,ok){respuestas[q]=ok;actualizarPuntos()}
+    function actualizarPuntos(){const puntos=Object.values(respuestas).filter(Boolean).length;document.getElementById('liveScore').textContent=`Puntos: ${puntos} / 50`;return puntos}
+    function mover(paso){slideActual+=paso;if(slideActual>=slides.length)slideActual=0;if(slideActual<0)slideActual=slides.length-1;contenedor.style.transform=`translateX(-${slideActual*100}%)`;document.getElementById('slideCounter').textContent=`${slideActual+1} / ${slides.length}`}
+    function responderMC(btn,q,idx,correct){btn.parentElement.querySelectorAll('button').forEach(b=>{b.classList.remove('correct','incorrect');b.disabled=true});btn.classList.add(idx===correct?'correct':'incorrect');setRespuesta(q,idx===correct)}
+    function responderFV(btn,q,val,correct){btn.parentElement.querySelectorAll('button').forEach(b=>{b.classList.remove('selected-v','selected-f');b.disabled=true});btn.classList.add(val?'selected-v':'selected-f');setRespuesta(q,val===correct)}
+    function evaluarInput(input){const ok=norm(input.value)===norm(input.dataset.answer);input.classList.toggle('is-correct',ok);input.classList.toggle('is-wrong',!ok && input.value.trim()!=='');setRespuesta(input.dataset.q,ok)}
+    function calcularResultado(){const puntos=actualizarPuntos();const prom=(puntos/5).toFixed(1);document.getElementById('resultado').textContent=`Resultado: ${puntos} / 50 = ${prom} / 10`}
+
+    let labModo='reflexion';
+    function mostrarLab(modo,btn){
+      labModo=modo;
+      document.querySelectorAll('.lab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      actualizarLab();
+    }
+    function actualizarLab(){
+      const stage=document.getElementById('labStage'),slider=document.getElementById('labSlider'),row=document.getElementById('labSliderRow'),label=document.getElementById('labSliderLabel'),value=document.getElementById('labSliderValue'),note=document.getElementById('labNote');
+      if(!stage||!slider)return;
+      let v=Number(slider.value);
+      row.style.display='flex';
+      if(labModo==='reflexion'){
+        slider.min=15; slider.max=70; if(v<15||v>70){v=42; slider.value=v;}
+        value.textContent=v+'°'; label.textContent='Ángulo de incidencia:';
+        const x1=350-145*Math.sin(v*Math.PI/180), y1=250-145*Math.cos(v*Math.PI/180), x2=350+145*Math.sin(v*Math.PI/180), y2=250-145*Math.cos(v*Math.PI/180);
+        stage.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 700 330"><line x1="70" y1="250" x2="630" y2="250" stroke="#666" stroke-width="4"/><line x1="350" y1="50" x2="350" y2="285" stroke="#999" stroke-dasharray="7 7"/><path d="M${x1} ${y1} L350 250" stroke="#1f6feb" stroke-width="5" fill="none"/><path d="M350 250 L${x2} ${y2}" stroke="#dc3545" stroke-width="5" fill="none"/><text x="90" y="55" fill="#1f6feb" font-weight="700">Rayo incidente: ${v}°</text><text x="465" y="55" fill="#dc3545" font-weight="700">Rayo reflejado: ${v}°</text><text x="365" y="150" fill="#555">Normal</text><text x="290" y="285" fill="#6F1D46" font-weight="700">Espejo plano</text></svg>`;
+        note.textContent='Ley de la reflexión: el ángulo de incidencia es igual al ángulo de reflexión, medidos respecto a la normal.';
+      }else if(labModo==='refraccion'){
+        slider.min=20; slider.max=70; if(v<20||v>70){v=45; slider.value=v;}
+        value.textContent=v+'°'; label.textContent='Ángulo de incidencia:';
+        const r=Math.round(Math.asin(Math.sin(v*Math.PI/180)/1.50)*180/Math.PI);
+        const xi=350-145*Math.sin(v*Math.PI/180), yi=165-145*Math.cos(v*Math.PI/180), xr=350+145*Math.sin(r*Math.PI/180), yr=165+145*Math.cos(r*Math.PI/180);
+        stage.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 700 330"><rect x="0" y="165" width="700" height="165" fill="#dbeafe" opacity=".65"/><line x1="0" y1="165" x2="700" y2="165" stroke="#6F1D46" stroke-width="3"/><line x1="350" y1="35" x2="350" y2="300" stroke="#777" stroke-dasharray="7 7"/><path d="M${xi} ${yi} L350 165" stroke="#1f6feb" stroke-width="5" fill="none"/><path d="M350 165 L${xr} ${yr}" stroke="#dc3545" stroke-width="5" fill="none"/><text x="60" y="45" fill="#1f6feb" font-weight="700">Aire: n≈1</text><text x="60" y="295" fill="#6F1D46" font-weight="700">Vidrio: n≈1.5</text><text x="470" y="260" fill="#dc3545" font-weight="700">Ángulo refractado: ${r}°</text></svg>`;
+        note.textContent='Refracción: al pasar del aire al vidrio, la luz se acerca a la normal porque disminuye su velocidad.';
+      }else if(labModo==='lentes'){
+        slider.min=-60; slider.max=60; if(v<-60||v>60){v=0; slider.value=v;}
+        value.textContent=v===0?'lente convergente':(v<0?'más divergente':'más convergente'); label.textContent='Tipo/intensidad de lente:';
+        const conv=v>=0;
+        stage.innerHTML=`<svg width="100%" height="100%" viewBox="0 0 700 330"><line x1="60" y1="165" x2="640" y2="165" stroke="#aaa" stroke-width="2"/>${conv?'<path d="M340 55 Q395 165 340 275 Q305 165 340 55" fill="#dbeafe" stroke="#6F1D46" stroke-width="5"/>':'<path d="M310 55 Q360 165 310 275 M390 55 Q340 165 390 275" fill="none" stroke="#6F1D46" stroke-width="5"/>'}<line x1="70" y1="105" x2="340" y2="135" stroke="#1f6feb" stroke-width="4"/><line x1="70" y1="165" x2="340" y2="165" stroke="#1f6feb" stroke-width="4"/><line x1="70" y1="225" x2="340" y2="195" stroke="#1f6feb" stroke-width="4"/>${conv?'<line x1="340" y1="135" x2="585" y2="165" stroke="#dc3545" stroke-width="4"/><line x1="340" y1="165" x2="585" y2="165" stroke="#dc3545" stroke-width="4"/><line x1="340" y1="195" x2="585" y2="165" stroke="#dc3545" stroke-width="4"/><circle cx="585" cy="165" r="6" fill="#D4AF37"/><text x="560" y="145" fill="#6F1D46" font-weight="700">Foco</text>':'<line x1="340" y1="135" x2="580" y2="80" stroke="#dc3545" stroke-width="4"/><line x1="340" y1="165" x2="580" y2="165" stroke="#dc3545" stroke-width="4"/><line x1="340" y1="195" x2="580" y2="250" stroke="#dc3545" stroke-width="4"/><text x="510" y="65" fill="#6F1D46" font-weight="700">Rayos separados</text>'}</svg>`;
+        note.textContent=conv?'Lente convergente: junta rayos paralelos hacia un foco.':'Lente divergente: separa rayos paralelos como si vinieran de un foco virtual.';
+      }else{
+        row.style.display='none';
+        stage.innerHTML='<div class="espectro-container" style="height:285px;width:90%"><div class="onda"></div><div style="display:flex;justify-content:space-between;width:85%;font-size:1rem"><span>Violeta<br>≈ 380 nm</span><span>Azul</span><span>Verde</span><span>Amarillo</span><span>Rojo<br>≈ 700 nm</span></div><p style="margin-top:28px;text-align:center">La luz blanca puede separarse en colores mediante dispersión en un prisma.</p></div>';
+        note.textContent='Espectro visible: es la parte de la radiación electromagnética que puede detectar el ojo humano.';
+      }
+    }
+    function render(){
+      document.getElementById('mcqBody').innerHTML=mcq.map((m,i)=>`<tr><td>${i+1}</td><td>${m[0]}</td><td>${m[1].map((op,j)=>`<button class="option-btn" onclick="responderMC(this,${i+1},${j},${m[2]})">${String.fromCharCode(97+j)}) ${op}</button>`).join('')}</td></tr>`).join('');
+      const mid=Math.ceil(fv.length/2);document.getElementById('fvGrid').innerHTML=[fv.slice(0,mid),fv.slice(mid)].map((col,c)=>`<div>${col.map((item,k)=>{const q=16+c*mid+k;return `<div class="fv-item"><div class="fv-choice"><button class="fv-mini" onclick="responderFV(this,${q},true,${item[1]})">V</button><button class="fv-mini" onclick="responderFV(this,${q},false,${item[1]})">F</button></div>${q}. ${item[0]}</div>`}).join('')}</div>`).join('');
+      document.getElementById('fillWrap').innerHTML=fills.map((f,i)=>`<div class="fill-item">${f[0]} <input data-q="${31+i}" data-answer="${f[1]}" class="fill-input">.</div>`).join('');
+      document.getElementById('creativeWrap').innerHTML=creative.map((c,i)=>`<div class="imagina-box" ${i===2?'style="grid-column:span 2"':''}><h3>${c.title}</h3>${c.html}</div>`).join('');
+      document.querySelectorAll('.fill-input').forEach(inp=>inp.addEventListener('change',()=>evaluarInput(inp)));
+    }
+    if(document.getElementById('mcqBody')) render();
+    if(document.getElementById('labStage')) actualizarLab();
+    document.getElementById('slideCounter').textContent=`${slideActual+1} / ${slides.length}`;
+    document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')mover(1);if(e.key==='ArrowLeft')mover(-1)});
+    const quizBase64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVzIj4KPGhlYWQ+CiAgPG1ldGEgY2hhcnNldD0iVVRGLTgiPgogIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MS4wIj4KICA8dGl0bGU+w5NwdGljYSAtIEbDrXNpY2EgSVYgSVBOPC90aXRsZT4KICA8c3R5bGU+CiAgICA6cm9vdHstLWd1aW5kYTojNkYxRDQ2Oy0tb3JvOiNENEFGMzc7LS1ncmlzLWNsYXJvOiNmOGY5ZmE7LS12ZXJkZTojMjhhNzQ1Oy0tcm9qbzojZGMzNTQ1Oy0tYXp1bDojMWY2ZmVifQogICAgKntib3gtc2l6aW5nOmJvcmRlci1ib3h9CiAgICBib2R5LGh0bWx7bWFyZ2luOjA7cGFkZGluZzowO2hlaWdodDoxMDAlO2ZvbnQtZmFtaWx5OidTZWdvZSBVSScsQXJpYWwsc2Fucy1zZXJpZjtiYWNrZ3JvdW5kOndoaXRlO292ZXJmbG93OmhpZGRlbjtjb2xvcjojMjIyfQogICAgLnNsaWRlLWNvbnRhaW5lcntoZWlnaHQ6MTAwdmg7d2lkdGg6MTAwJTtkaXNwbGF5OmZsZXg7dHJhbnNpdGlvbjp0cmFuc2Zvcm0gLjQ1cyBlYXNlfQogICAgLnNsaWRle21pbi13aWR0aDoxMDAlO2hlaWdodDoxMDB2aDtkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2p1c3RpZnktY29udGVudDpjZW50ZXI7YWxpZ24taXRlbXM6Y2VudGVyO3BhZGRpbmc6MzhweCA2MHB4IDc1cHg7cG9zaXRpb246cmVsYXRpdmU7b3ZlcmZsb3c6YXV0b30KICAgIC5oZWFkZXItbGluZXt3aWR0aDoxMDAlO21heC13aWR0aDoxMTIwcHg7Ym9yZGVyLWJvdHRvbToycHggc29saWQgdmFyKC0tZ3VpbmRhKTt0ZXh0LWFsaWduOmxlZnQ7bWFyZ2luLWJvdHRvbToyNHB4fQogICAgLmhlYWRlci1saW5lIGgxe2NvbG9yOnZhcigtLWd1aW5kYSk7bWFyZ2luOjAgMCA4cHg7Zm9udC1zaXplOjIuMXJlbX0KICAgIC5jb250ZW50LWJveHtiYWNrZ3JvdW5kOnZhcigtLWdyaXMtY2xhcm8pO2JvcmRlci1sZWZ0OjVweCBzb2xpZCB2YXIoLS1ndWluZGEpO3BhZGRpbmc6MTZweDtib3JkZXItcmFkaXVzOjhweDttYXJnaW4tYm90dG9tOjE1cHg7dGV4dC1hbGlnbjpsZWZ0O2JveC1zaGFkb3c6MCAycHggOHB4IHJnYmEoMCwwLDAsLjA0KX0KICAgIC5ncmlkLTJ7ZGlzcGxheTpncmlkO2dyaWQtdGVtcGxhdGUtY29sdW1uczoxZnIgMWZyO2dhcDoyNHB4O21heC13aWR0aDoxMTIwcHg7d2lkdGg6MTAwJX0KICAgIC5ncmlkLTN7ZGlzcGxheTpncmlkO2dyaWQtdGVtcGxhdGUtY29sdW1uczpyZXBlYXQoMywxZnIpO2dhcDoxOHB4O21heC13aWR0aDoxMTIwcHg7d2lkdGg6MTAwJX0KICAgIC5ob3RzcG90e3Bvc2l0aW9uOmFic29sdXRlO3dpZHRoOjMwcHg7aGVpZ2h0OjMwcHg7YmFja2dyb3VuZDp2YXIoLS1vcm8pO2NvbG9yOndoaXRlO2JvcmRlci1yYWRpdXM6NTAlO2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OmNlbnRlcjtjdXJzb3I6cG9pbnRlcjtmb250LXdlaWdodDpib2xkO2ZvbnQtc2l6ZTouODVyZW07Ym94LXNoYWRvdzowIDJweCA2cHggcmdiYSgwLDAsMCwuMyk7dHJhbnNpdGlvbjouMnM7ei1pbmRleDoxMH0KICAgIC5ob3RzcG90OmhvdmVye3RyYW5zZm9ybTpzY2FsZSgxLjE4KTtiYWNrZ3JvdW5kOnZhcigtLWd1aW5kYSl9CiAgICAuZGlhZ3JhbXtib3JkZXI6MnB4IHNvbGlkIHZhcigtLWd1aW5kYSk7aGVpZ2h0OjMzMHB4O2JhY2tncm91bmQ6I2Y3ZjdmNztib3JkZXItcmFkaXVzOjEwcHg7cG9zaXRpb246cmVsYXRpdmU7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtqdXN0aWZ5LWNvbnRlbnQ6Y2VudGVyO292ZXJmbG93OmhpZGRlbn0KICAgIC5lc3BlY3Ryby1jb250YWluZXJ7d2lkdGg6MTAwJTtoZWlnaHQ6MjYwcHg7Ym9yZGVyOjFweCBzb2xpZCAjZGRkO2JvcmRlci1yYWRpdXM6MTBweDtwb3NpdGlvbjpyZWxhdGl2ZTtiYWNrZ3JvdW5kOiNmZmY7ZGlzcGxheTpmbGV4O2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OmNlbnRlcjtwYWRkaW5nOjE4cHh9CiAgICAub25kYXt3aWR0aDo4NSU7aGVpZ2h0OjI0cHg7bWFyZ2luOjEycHggMDtib3JkZXItcmFkaXVzOjEycHg7b3BhY2l0eTouOTI7YmFja2dyb3VuZDpsaW5lYXItZ3JhZGllbnQoOTBkZWcsdmlvbGV0LGluZGlnbyxibHVlLGdyZWVuLHllbGxvdyxvcmFuZ2UscmVkKX0KICAgIC5xdWl6LXRhYmxle3dpZHRoOjEwMCU7bWF4LXdpZHRoOjExMjBweDtib3JkZXItY29sbGFwc2U6Y29sbGFwc2U7YmFja2dyb3VuZDp3aGl0ZTtmb250LXNpemU6Ljg2cmVtO3RleHQtYWxpZ246bGVmdH0KICAgIC5xdWl6LXRhYmxlIHRoe2JhY2tncm91bmQtY29sb3I6dmFyKC0tZ3VpbmRhKTtjb2xvcjp3aGl0ZTtwYWRkaW5nOjlweH0KICAgIC5xdWl6LXRhYmxlIHRke3BhZGRpbmc6N3B4O2JvcmRlci1ib3R0b206MXB4IHNvbGlkICNkZGQ7dmVydGljYWwtYWxpZ246dG9wfQogICAgLm9wdGlvbi1idG57YmFja2dyb3VuZDp3aGl0ZTtib3JkZXI6MXB4IHNvbGlkICNiYmI7cGFkZGluZzo0cHggOHB4O2N1cnNvcjpwb2ludGVyO2JvcmRlci1yYWRpdXM6NXB4O21hcmdpbjoycHggNXB4IDJweCAwO3RyYW5zaXRpb246LjJzO2ZvbnQtc2l6ZTouODJyZW19CiAgICAub3B0aW9uLWJ0bjpob3Zlcntib3JkZXItY29sb3I6dmFyKC0tZ3VpbmRhKX0KICAgIC5jb3JyZWN0e2JhY2tncm91bmQtY29sb3I6I2Q0ZWRkYSFpbXBvcnRhbnQ7Y29sb3I6IzE1NTcyNDtib3JkZXItY29sb3I6I2MzZTZjYjtmb250LXdlaWdodDpib2xkfQogICAgLmluY29ycmVjdHtiYWNrZ3JvdW5kLWNvbG9yOiNmOGQ3ZGEhaW1wb3J0YW50O2NvbG9yOiM3MjFjMjQ7Ym9yZGVyLWNvbG9yOiNmNWM2Y2J9CiAgICAuZnYtZ3JpZHtkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOjFmciAxZnI7Z2FwOjIwcHg7d2lkdGg6MTAwJTttYXgtd2lkdGg6MTEyMHB4O3RleHQtYWxpZ246bGVmdH0KICAgIC5mdi1pdGVte2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7bWFyZ2luLWJvdHRvbToxMHB4O2ZvbnQtc2l6ZTouOXJlbTtsaW5lLWhlaWdodDoxLjM1fQogICAgLmZ2LWJveHt3aWR0aDoyNXB4O2hlaWdodDoyNXB4O2JvcmRlcjoxcHggc29saWQgIzY2NjttYXJnaW4tcmlnaHQ6MTBweDtjdXJzb3I6cG9pbnRlcjtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpjZW50ZXI7Zm9udC13ZWlnaHQ6Ym9sZDtmbGV4LXNocmluazowO2JhY2tncm91bmQ6d2hpdGV9CiAgICAuZnYtY2hvaWNle2Rpc3BsYXk6ZmxleDtnYXA6NnB4O21hcmdpbi1yaWdodDoxMHB4O2ZsZXgtc2hyaW5rOjB9CiAgICAuZnYtbWluaXt3aWR0aDoyOHB4O2hlaWdodDoyNHB4O2JvcmRlcjoxcHggc29saWQgIzk5OTtib3JkZXItcmFkaXVzOjRweDtjdXJzb3I6cG9pbnRlcjtiYWNrZ3JvdW5kOndoaXRlO2ZvbnQtd2VpZ2h0OmJvbGR9CiAgICAuc2VsZWN0ZWQtdntiYWNrZ3JvdW5kLWNvbG9yOnZhcigtLXZlcmRlKSFpbXBvcnRhbnQ7Y29sb3I6d2hpdGUhaW1wb3J0YW50O2JvcmRlci1jb2xvcjp2YXIoLS12ZXJkZSkhaW1wb3J0YW50fQogICAgLnNlbGVjdGVkLWZ7YmFja2dyb3VuZC1jb2xvcjp2YXIoLS1yb2pvKSFpbXBvcnRhbnQ7Y29sb3I6d2hpdGUhaW1wb3J0YW50O2JvcmRlci1jb2xvcjp2YXIoLS1yb2pvKSFpbXBvcnRhbnR9CiAgICAuZmlsbC13cmFwe2JhY2tncm91bmQ6dmFyKC0tZ3Jpcy1jbGFybyk7cGFkZGluZzoyNHB4O2JvcmRlci1yYWRpdXM6OHB4O2JvcmRlci1sZWZ0OjVweCBzb2xpZCB2YXIoLS1ndWluZGEpO3dpZHRoOjEwMCU7bWF4LXdpZHRoOjExMjBweH0KICAgIC5maWxsLWl0ZW17dGV4dC1hbGlnbjpsZWZ0O3dpZHRoOjEwMCU7bWFyZ2luLWJvdHRvbToxMHB4O2ZvbnQtc2l6ZTouOTZyZW07bGluZS1oZWlnaHQ6MS41fQogICAgLmZpbGwtaW5wdXR7Ym9yZGVyOm5vbmU7Ym9yZGVyLWJvdHRvbToycHggc29saWQgdmFyKC0tb3JvKTtiYWNrZ3JvdW5kOndoaXRlO291dGxpbmU6bm9uZTtwYWRkaW5nOjNweCA2cHg7Zm9udC1zaXplOi45NXJlbTtjb2xvcjp2YXIoLS1ndWluZGEpO2ZvbnQtd2VpZ2h0OmJvbGQ7d2lkdGg6MTYwcHg7dGV4dC1hbGlnbjpjZW50ZXI7Ym9yZGVyLXJhZGl1czozcHh9CiAgICAuZmlsbC1pbnB1dC5pcy1jb3JyZWN0e2JvcmRlci1ib3R0b20tY29sb3I6dmFyKC0tdmVyZGUpO2NvbG9yOnZhcigtLXZlcmRlKX0KICAgIC5maWxsLWlucHV0LmlzLXdyb25ne2JvcmRlci1ib3R0b20tY29sb3I6dmFyKC0tcm9qbyk7Y29sb3I6dmFyKC0tcm9qbyl9CiAgICAuaW1hZ2luYS1ncmlke2Rpc3BsYXk6Z3JpZDtncmlkLXRlbXBsYXRlLWNvbHVtbnM6MWZyIDFmcjtnYXA6MThweDt3aWR0aDoxMDAlO21heC13aWR0aDoxMTIwcHh9CiAgICAuaW1hZ2luYS1ib3h7YmFja2dyb3VuZDojZmZmO3BhZGRpbmc6MThweDtib3JkZXItbGVmdDo1cHggc29saWQgdmFyKC0tZ3VpbmRhKTtib3gtc2hhZG93OjAgNHB4IDEwcHggcmdiYSgwLDAsMCwuMDYpO3RleHQtYWxpZ246bGVmdDtib3JkZXItcmFkaXVzOjhweH0KICAgIC5pbWFnaW5hLWJveCBoM3tjb2xvcjp2YXIoLS1ndWluZGEpO21hcmdpbi10b3A6MDtmb250LXNpemU6MS4wNXJlbTtib3JkZXItYm90dG9tOjFweCBzb2xpZCAjZWVlO3BhZGRpbmctYm90dG9tOjhweH0KICAgIC5jb2wtaW5wdXR7d2lkdGg6MzhweDttYXJnaW46MCA1cHh9CiAgICAubmF2LWJhcntwb3NpdGlvbjpmaXhlZDtib3R0b206MTZweDtkaXNwbGF5OmZsZXg7Z2FwOjEycHg7ei1pbmRleDoxMDA7bGVmdDo1MCU7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoLTUwJSk7YWxpZ24taXRlbXM6Y2VudGVyO2JhY2tncm91bmQ6cmdiYSgyNTUsMjU1LDI1NSwuOTIpO3BhZGRpbmc6OHB4IDEycHg7Ym9yZGVyLXJhZGl1czoyOHB4O2JveC1zaGFkb3c6MCA0cHggMTRweCByZ2JhKDAsMCwwLC4xMil9CiAgICAuYnRue2JhY2tncm91bmQ6dmFyKC0tZ3VpbmRhKTtjb2xvcjp3aGl0ZTtib3JkZXI6bm9uZTtwYWRkaW5nOjEwcHggMjJweDtib3JkZXItcmFkaXVzOjIwcHg7Y3Vyc29yOnBvaW50ZXI7Zm9udC13ZWlnaHQ6Ym9sZH0KICAgIC5idG46aG92ZXJ7YmFja2dyb3VuZDojOGEyNzU5fQogICAgLnNjb3JlLXBpbGx7YmFja2dyb3VuZDojZmZmN2RmO2JvcmRlcjoxcHggc29saWQgdmFyKC0tb3JvKTtib3JkZXItcmFkaXVzOjIwcHg7cGFkZGluZzo4cHggMTNweDtmb250LXdlaWdodDpib2xkO2NvbG9yOnZhcigtLWd1aW5kYSl9CiAgICAuZm9vdGVyLXRhZ3twb3NpdGlvbjphYnNvbHV0ZTtib3R0b206MTBweDtyaWdodDoyMHB4O2ZvbnQtc2l6ZTouOHJlbTtjb2xvcjojNzc3fQogICAgLnNsaWRlLWNvdW50e3Bvc2l0aW9uOmZpeGVkO3RvcDoxNHB4O3JpZ2h0OjE4cHg7ei1pbmRleDoxMjA7YmFja2dyb3VuZDp2YXIoLS1ndWluZGEpO2NvbG9yOndoaXRlO2JvcmRlci1yYWRpdXM6MjBweDtwYWRkaW5nOjhweCAxNHB4O2ZvbnQtd2VpZ2h0OmJvbGQ7Ym94LXNoYWRvdzowIDNweCAxMHB4IHJnYmEoMCwwLDAsLjI1KX0KICAgIHN2ZyB0ZXh0e2ZvbnQtZmFtaWx5OidTZWdvZSBVSScsQXJpYWwsc2Fucy1zZXJpZn0KCiAgICAubGFiLXBhbmVse3dpZHRoOjEwMCU7bWF4LXdpZHRoOjExMjBweDtiYWNrZ3JvdW5kOiNmZmY7Ym9yZGVyOjFweCBzb2xpZCByZ2JhKDExMSwyOSw3MCwuMjUpO2JvcmRlci1yYWRpdXM6MTRweDtwYWRkaW5nOjE4cHg7Ym94LXNoYWRvdzowIDVweCAxOHB4IHJnYmEoMCwwLDAsLjA3KTt0ZXh0LWFsaWduOmxlZnR9CiAgICAubGFiLWNvbnRyb2xze2Rpc3BsYXk6ZmxleDtnYXA6MTBweDtmbGV4LXdyYXA6d3JhcDttYXJnaW4tYm90dG9tOjE0cHg7YWxpZ24taXRlbXM6Y2VudGVyfQogICAgLmxhYi1idG57Ym9yZGVyOjFweCBzb2xpZCB2YXIoLS1ndWluZGEpO2JhY2tncm91bmQ6d2hpdGU7Y29sb3I6dmFyKC0tZ3VpbmRhKTtib3JkZXItcmFkaXVzOjE4cHg7cGFkZGluZzo4cHggMTRweDtmb250LXdlaWdodDo3MDA7Y3Vyc29yOnBvaW50ZXJ9CiAgICAubGFiLWJ0bi5hY3RpdmUsLmxhYi1idG46aG92ZXJ7YmFja2dyb3VuZDp2YXIoLS1ndWluZGEpO2NvbG9yOndoaXRlfQogICAgLmxhYi1zdGFnZXtoZWlnaHQ6MzMwcHg7Ym9yZGVyLXJhZGl1czoxMnB4O2JhY2tncm91bmQ6bGluZWFyLWdyYWRpZW50KDE4MGRlZywjZmZmZmZmLCNmN2Y0ZjYpO2JvcmRlcjoxcHggc29saWQgI2VhZDdkZjtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpjZW50ZXI7b3ZlcmZsb3c6aGlkZGVuO3Bvc2l0aW9uOnJlbGF0aXZlfQogICAgLmxhYi1ub3Rle2JhY2tncm91bmQ6I2ZmZjdkZjtib3JkZXItbGVmdDo1cHggc29saWQgdmFyKC0tb3JvKTtib3JkZXItcmFkaXVzOjhweDtwYWRkaW5nOjEwcHggMTJweDttYXJnaW4tdG9wOjEycHg7Zm9udC1zaXplOi45NXJlbX0KICAgIC5zbGlkZXItcm93e2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7Z2FwOjEwcHg7ZmxleC13cmFwOndyYXA7bWFyZ2luLXRvcDoxMnB4O2ZvbnQtd2VpZ2h0OjYwMDtjb2xvcjp2YXIoLS1ndWluZGEpfQogICAgLnNsaWRlci1yb3cgaW5wdXR7YWNjZW50LWNvbG9yOnZhcigtLWd1aW5kYSk7bWluLXdpZHRoOjIyMHB4fQogICAgQG1lZGlhKG1heC13aWR0aDo5MDBweCl7LnNsaWRle3BhZGRpbmc6MjhweCAyNHB4IDgwcHh9LmdyaWQtMiwuZ3JpZC0zLC5mdi1ncmlkLC5pbWFnaW5hLWdyaWR7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOjFmcn0uaGVhZGVyLWxpbmUgaDF7Zm9udC1zaXplOjEuN3JlbX0ucXVpei10YWJsZXtmb250LXNpemU6Ljc1cmVtfS5vcHRpb24tYnRue2ZvbnQtc2l6ZTouNzJyZW19fQogIDwvc3R5bGU+CjwvaGVhZD4KPGJvZHk+CiAgPGRpdiBjbGFzcz0ic2xpZGUtY291bnQiIGlkPSJzbGlkZUNvdW50ZXIiPjEgLyAxMzwvZGl2PgogIDxkaXYgY2xhc3M9InNsaWRlLWNvbnRhaW5lciIgaWQ9InNsaWRlciI+CiAgICA8c2VjdGlvbiBjbGFzcz0ic2xpZGUiIHN0eWxlPSJiYWNrZ3JvdW5kLWNvbG9yOnZhcigtLWd1aW5kYSk7Y29sb3I6d2hpdGU7dGV4dC1hbGlnbjpjZW50ZXI7b3ZlcmZsb3c6aGlkZGVuIj4KICAgICAgPGgxIHN0eWxlPSJmb250LXNpemU6NC44cmVtO21hcmdpbjowO2NvbG9yOndoaXRlIj5DVUVTVElPTkFSSU8gRklOQUw8L2gxPgogICAgICA8cCBzdHlsZT0iY29sb3I6dmFyKC0tb3JvKTtmb250LXNpemU6MS41cmVtIj5FdmFsdWFjacOzbiBkZSBjb25vY2ltaWVudG9zOiA1MCByZWFjdGl2b3M8L3A+CiAgICAgIDxkaXYgc3R5bGU9IndpZHRoOjIyMHB4O2hlaWdodDo0cHg7YmFja2dyb3VuZDp2YXIoLS1vcm8pO21hcmdpbjoyMHB4IGF1dG8iPjwvZGl2PgogICAgICA8cD41MCBwcmVndW50YXMgbWV6Y2xhbmRvIG9wY2nDs24gbcO6bHRpcGxlLCBmYWxzby92ZXJkYWRlcm8sIGNvbXBsZXRhciBlc3BhY2lvcyBlbiBibGFuY28sIHJlbGFjacOzbiBkZSBjb2x1bW5hcywgYW5hZ3JhbWFzIHkgYWNlcnRpam9zLjwvcD48cCBzdHlsZT0ibWFyZ2luLXRvcDoxNnB4O2ZvbnQtc2l6ZToxLjA1cmVtIj5BbCBmaW5hbCBzZSBjYWxjdWxhIGF1dG9tw6F0aWNhbWVudGUgZWwgcmVzdWx0YWRvIGVuIGVzY2FsYSBkZSAwIGEgNTAgeSBkZSAwIGEgMTAuPC9wPgogICAgPC9zZWN0aW9uPgoKCiAgICA8c2VjdGlvbiBjbGFzcz0ic2xpZGUiPgogICAgICA8ZGl2IGNsYXNzPSJoZWFkZXItbGluZSI+PGgxPkN1ZXN0aW9uYXJpbzogb3BjacOzbiBtw7psdGlwbGUgKDEtMTUpPC9oMT48L2Rpdj4KICAgICAgPHRhYmxlIGNsYXNzPSJxdWl6LXRhYmxlIj48dGhlYWQ+PHRyPjx0aD4jPC90aD48dGg+UHJlZ3VudGE8L3RoPjx0aD5PcGNpb25lczwvdGg+PC90cj48L3RoZWFkPjx0Ym9keSBpZD0ibWNxQm9keSI+PC90Ym9keT48L3RhYmxlPgogICAgICA8ZGl2IGNsYXNzPSJmb290ZXItdGFnIj5JUE4gLSDDk1BUSUNBPC9kaXY+CiAgICA8L3NlY3Rpb24+CgoKICAgIDxzZWN0aW9uIGNsYXNzPSJzbGlkZSI+CiAgICAgIDxkaXYgY2xhc3M9ImhlYWRlci1saW5lIj48aDE+Q3Vlc3Rpb25hcmlvOiBmYWxzbyBvIHZlcmRhZGVybyAoMTYtMzApPC9oMT48L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0iZnYtZ3JpZCIgaWQ9ImZ2R3JpZCI+PC9kaXY+CiAgICAgIDxkaXYgY2xhc3M9ImZvb3Rlci10YWciPklQTiAtIMOTUFRJQ0E8L2Rpdj4KICAgIDwvc2VjdGlvbj4KCgogICAgPHNlY3Rpb24gY2xhc3M9InNsaWRlIj4KICAgICAgPGRpdiBjbGFzcz0iaGVhZGVyLWxpbmUiPjxoMT5DdWVzdGlvbmFyaW86IGNvbXBsZXRhciBlc3BhY2lvcyAoMzEtNDApPC9oMT48L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0iZmlsbC13cmFwIiBpZD0iZmlsbFdyYXAiPjwvZGl2PgogICAgICA8ZGl2IGNsYXNzPSJmb290ZXItdGFnIj5JUE4gLSDDk1BUSUNBPC9kaXY+CiAgICA8L3NlY3Rpb24+CgoKICAgIDxzZWN0aW9uIGNsYXNzPSJzbGlkZSI+CiAgICAgIDxkaXYgY2xhc3M9ImhlYWRlci1saW5lIj48aDE+Q3Vlc3Rpb25hcmlvOiBpbWFnaW5hY2nDs24sIGzDs2dpY2EgeSBhcGxpY2FjacOzbiAoNDEtNTApPC9oMT48L2Rpdj4KICAgICAgPGRpdiBjbGFzcz0iaW1hZ2luYS1ncmlkIiBpZD0iY3JlYXRpdmVXcmFwIj48L2Rpdj4KICAgICAgPGRpdiBzdHlsZT0ibWFyZ2luLXRvcDoxOHB4O2Rpc3BsYXk6ZmxleDtnYXA6MTJweDthbGlnbi1pdGVtczpjZW50ZXI7ZmxleC13cmFwOndyYXA7anVzdGlmeS1jb250ZW50OmNlbnRlciI+CiAgICAgICAgPGJ1dHRvbiBjbGFzcz0iYnRuIiBvbmNsaWNrPSJjYWxjdWxhclJlc3VsdGFkbygpIj5DYWxjdWxhciBwcm9tZWRpbyBmaW5hbDwvYnV0dG9uPgogICAgICAgIDxkaXYgY2xhc3M9InNjb3JlLXBpbGwiIGlkPSJyZXN1bHRhZG8iPlJlc3VsdGFkbzogMCAvIDUwID0gMCAvIDEwPC9kaXY+CiAgICAgIDwvZGl2PgogICAgICA8ZGl2IGNsYXNzPSJmb290ZXItdGFnIj5JUE4gLSDDk1BUSUNBPC9kaXY+CiAgICA8L3NlY3Rpb24+CgogIDwvZGl2PgoKICA8ZGl2IGNsYXNzPSJuYXYtYmFyIj4KICAgIDxidXR0b24gY2xhc3M9ImJ0biIgb25jbGljaz0ibW92ZXIoLTEpIj5BbnRlcmlvcjwvYnV0dG9uPgogICAgPGRpdiBjbGFzcz0ic2NvcmUtcGlsbCIgaWQ9ImxpdmVTY29yZSI+UHVudG9zOiAwIC8gNTA8L2Rpdj4KICAgIDxidXR0b24gY2xhc3M9ImJ0biIgb25jbGljaz0ibW92ZXIoMSkiPlNpZ3VpZW50ZTwvYnV0dG9uPgogIDwvZGl2PgoKICA8c2NyaXB0PgogICAgbGV0IHNsaWRlQWN0dWFsPTA7Y29uc3QgY29udGVuZWRvcj1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc2xpZGVyJyk7Y29uc3Qgc2xpZGVzPWRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy5zbGlkZScpOwogICAgY29uc3QgcmVzcHVlc3Rhcz17fTsKICAgIGNvbnN0IG1jcT1bCiAgICAgIFsnwr9RdWnDqW4gcHJvcHVzbyBsYSB0ZW9yw61hIGNvcnB1c2N1bGFyIGRlIGxhIGx1ej8nLFsnSHV5Z2VucycsJ05ld3RvbicsJ01heHdlbGwnXSwxXSwKICAgICAgWyfCv0N1w6FsIGVzIGxhIHZlbG9jaWRhZCBhcHJveGltYWRhIGRlIGxhIGx1eiBlbiBlbCB2YWPDrW8/JyxbJzMuMCDDlyAxMOKBuCBtL3MnLCcxLjUgw5cgMTDigbggbS9zJywnMzQwIG0vcyddLDBdLAogICAgICBbJ8K/Q3XDoWwgZXMgbGEgdW5pZGFkIGRlIGlsdW1pbmFjacOzbiBlbiBlbCBTST8nLFsnQ2FuZGVsYScsJ0x1eCcsJ05ld3RvbiddLDFdLAogICAgICBbJ8K/UXXDqSB0aXBvIGRlIGxlbnRlIGNvcnJpZ2UgbGEgbWlvcMOtYT8nLFsnQmljb252ZXhhJywnQmljw7NuY2F2YSBvIGRpdmVyZ2VudGUnLCdQbGFuYSddLDFdLAogICAgICBbJ8K/UXXDqSBmZW7Ds21lbm8gZGVtdWVzdHJhIGVsIGNhcsOhY3RlciBvbmR1bGF0b3JpbyBkZSBsYSBsdXo/JyxbJ0ludGVyZmVyZW5jaWEnLCdQcm9wYWdhY2nDs24gcmVjdGlsw61uZWEnLCdTb21icmEgZ2VvbcOpdHJpY2EnXSwwXSwKICAgICAgWydMYSByZWZyYWNjacOzbiBvY3VycmUgY3VhbmRvIGxhIGx1ei4uLicsWydDYW1iaWEgZGUgZGlyZWNjacOzbiBhbCBwYXNhciBkZSB1biBtZWRpbyBhIG90cm8nLCdSZWJvdGEgZW4gdW5hIHN1cGVyZmljaWUnLCdEZXNhcGFyZWNlJ10sMF0sCiAgICAgIFsnRWwgw61uZGljZSBkZSByZWZyYWNjacOzbiBzZSByZWxhY2lvbmEgY29uLi4uJyxbJ0xhIHJhcGlkZXogZGUgbGEgbHV6IGVuIHVuIG1lZGlvJywnTGEgbWFzYSBkZWwgb2JqZXRvJywnTGEgdGVtcGVyYXR1cmEgY29ycG9yYWwnXSwwXSwKICAgICAgWydMb3MgY29sb3JlcyBwcmltYXJpb3MgZGUgbGEgbHV6IHNvbi4uLicsWydSb2pvLCB2ZXJkZSB5IGF6dWwnLCdSb2pvLCBhbWFyaWxsbyB5IGF6dWwnLCdCbGFuY28sIG5lZ3JvIHkgZ3JpcyddLDBdLAogICAgICBbJ8K/UXXDqSBlc3Blam8gZm9ybWEgaW3DoWdlbmVzIHZpcnR1YWxlcywgZGVyZWNoYXMgeSBtZW5vcmVzPycsWydDw7NuY2F2bycsJ0NvbnZleG8nLCdQbGFubyBzaWVtcHJlIG1heW9yJ10sMV0sCiAgICAgIFsnwr9RdcOpIGluc3RydW1lbnRvIHVzYSBsZW50ZXMgcGFyYSBhbXBsaWFyIG9iamV0b3MgcGVxdWXDsW9zPycsWydNaWNyb3Njb3BpbycsJ0JhcsOzbWV0cm8nLCdEaW5hbcOzbWV0cm8nXSwwXSwKICAgICAgWyfCv1F1w6kgZmVuw7NtZW5vIHNlcGFyYSBsYSBsdXogYmxhbmNhIGVuIGNvbG9yZXM/JyxbJ0Rpc3BlcnNpw7NuJywnRXZhcG9yYWNpw7NuJywnQ29uZHVjY2nDs24nXSwwXSwKICAgICAgWyfCv1F1w6kgcGFydGUgZGVsIG9qbyBmdW5jaW9uYSBjb21vIHBhbnRhbGxhIHNlbnNpYmxlIGEgbGEgbHV6PycsWydSZXRpbmEnLCdJcmlzJywnQ8Ozcm5lYSddLDBdLAogICAgICBbJ8K/UXXDqSB0aXBvIGRlIG9uZGEgZXMgbGEgbHV6PycsWydFbGVjdHJvbWFnbsOpdGljYSB0cmFuc3ZlcnNhbCcsJ01lY8OhbmljYSBsb25naXR1ZGluYWwnLCdTb25vcmEnXSwwXSwKICAgICAgWydMYSBsZXkgZGUgU25lbGwgc2UgYXBsaWNhIGVuLi4uJyxbJ1JlZnJhY2Npw7NuJywnRWxlY3Ryb3N0w6F0aWNhJywnTWFnbmV0aXNtbyBkZSBpbWFuZXMnXSwwXSwKICAgICAgWyfCv0PDs21vIHNlIGxsYW1hIGxhIHBhcnTDrWN1bGEgZGUgbGEgbHV6PycsWydGb3TDs24nLCdQcm90w7NuJywnTmV1dHLDs24nXSwwXQogICAgXTsKICAgIGNvbnN0IGZ2PVsKICAgICAgWydOZXd0b24gZGVmZW5kacOzIHVuYSBleHBsaWNhY2nDs24gY29ycHVzY3VsYXIgZGUgbGEgbHV6LicsdHJ1ZV0sWydMYSBsdXogc2UgcHJvcGFnYSBlbiBsw61uZWEgY3VydmEgZW4gdG9kbyBtZWRpbyB1bmlmb3JtZS4nLGZhbHNlXSxbJ0xhIGludGVyZmVyZW5jaWEgZXMgdW4gZmVuw7NtZW5vIG9uZHVsYXRvcmlvLicsdHJ1ZV0sWydFbCBsdXggbWlkZSBpbHVtaW5hY2nDs24uJyx0cnVlXSxbJ0xhcyBsZW50ZXMgZGl2ZXJnZW50ZXMgc29uIG3DoXMgZ3J1ZXNhcyBlbiBlbCBjZW50cm8uJyxmYWxzZV0sWydFbCBkYWx0b25pc21vIGVzIHVuYSBkaWZpY3VsdGFkIHBhcmEgZGlzdGluZ3VpciBjb2xvcmVzLicsdHJ1ZV0sWydMb3MgcmF5b3MgZ2FtbWEgc3VlbGVuIHNlciBtw6FzIHBlbmV0cmFudGVzIHF1ZSBsb3MgcmF5b3MgWC4nLHRydWVdLFsnRWwgw6FuZ3VsbyBkZSByZWZsZXhpw7NuIGVzIGlndWFsIGFsIMOhbmd1bG8gZGUgaW5jaWRlbmNpYS4nLHRydWVdLFsnTGEgcHVwaWxhIHNlIGNvbnRyYWUgY3VhbmRvIGhheSBtdWNoYSBsdXouJyx0cnVlXSxbJ0VsIGNvbG9yIGJsYW5jbyByZWZsZWphIGxhIG1heW9yw61hIGRlIGxhcyByYWRpYWNpb25lcyB2aXNpYmxlcy4nLHRydWVdLFsnUsO2bWVyIHJlYWxpesOzIHVuYSBtZWRpY2nDs24gdGVtcHJhbmEgZGUgbGEgdmVsb2NpZGFkIGRlIGxhIGx1ei4nLHRydWVdLFsnTGEgw7NwdGljYSBjdcOhbnRpY2EgZXN0dWRpYSBsYSBsdXogY29tbyBmb3RvbmVzLicsdHJ1ZV0sWydFbCBhcmNvw61yaXMgc2UgcmVsYWNpb25hIGNvbiByZWZyYWNjacOzbiwgcmVmbGV4acOzbiBpbnRlcm5hIHkgZGlzcGVyc2nDs24uJyx0cnVlXSxbJ0xhcyBvbmRhcyBkZSByYWRpbyBubyBzb24gZWxlY3Ryb21hZ27DqXRpY2FzLicsZmFsc2VdLFsnTGEgaGlwZXJtZXRyb3DDrWEgc2UgY29ycmlnZSBjb24gbGVudGUgY29udmVyZ2VudGUuJyx0cnVlXQogICAgXTsKICAgIGNvbnN0IGZpbGxzPVsKICAgICAgWyczMS4gTGEgdW5pZGFkIGRlIG1lZGlkYSBkZSBsYSBpbnRlbnNpZGFkIGx1bWlub3NhIGVuIGVsIFNJIGVzIGxhJywnY2FuZGVsYSddLFsnMzIuIEVsIGZlbsOzbWVubyBxdWUgb2N1cnJlIGN1YW5kbyB1bmEgb25kYSByb2RlYSB1biBvYnN0w6FjdWxvIGVzIGxhJywnZGlmcmFjY2lvbiddLFsnMzMuIExvcyBlc3Blam9zIHF1ZSByZWZsZWphbiBwb3Igc3Ugc3VwZXJmaWNpZSBpbnRlcmlvciBzZSBsbGFtYW4nLCdjb25jYXZvcyddLFsnMzQuIExhIGxleSBxdWUgcmVsYWNpb25hIGxvcyBzZW5vcyBkZSBsb3Mgw6FuZ3Vsb3MgZGUgaW5jaWRlbmNpYSB5IHJlZnJhY2Npw7NuIGVzIGxhIGxleSBkZScsJ3NuZWxsJ10sWyczNS4gTGEgcHJvcGllZGFkIHF1ZSBkZW11ZXN0cmEgcXVlIGxhIGx1eiBlcyB0cmFuc3ZlcnNhbCBzZSBsbGFtYScsJ3BvbGFyaXphY2lvbiddLFsnMzYuIEVsIHRlbGVzY29waW8gcXVlIHV0aWxpemEgdW4gZXNwZWpvIGPDs25jYXZvIHBhcmFiw7NsaWNvIGVzIGVsIHRlbGVzY29waW8nLCdyZWZsZWN0b3InXSxbJzM3LiBMYSBwYXJ0ZSBkZWwgb2pvIHF1ZSBjYW1iaWEgc3UgY3VydmF0dXJhIHBhcmEgZW5mb2NhciBlcyBlbCcsJ2NyaXN0YWxpbm8nXSxbJzM4LiBMYSByYWRpYWNpw7NuIHNpdHVhZGEgYW50ZXMgZGVsIHZpb2xldGEgc2UgbGxhbWEnLCd1bHRyYXZpb2xldGEnXSxbJzM5LiBMYSBtZXpjbGEgYWRpdGl2YSBkZSByb2pvLCB2ZXJkZSB5IGF6dWwgcHVlZGUgcHJvZHVjaXIgbHV6JywnYmxhbmNhJ10sWyc0MC4gTGEgZW5lcmfDrWEgbHVtaW5vc2Egc2UgdHJhbnNwb3J0YSBlbiBwYXJ0w61jdWxhcyBsbGFtYWRhcycsJ2ZvdG9uZXMnXQogICAgXTsKICAgIGNvbnN0IGNyZWF0aXZlPVsKICAgICAge3RpdGxlOic0MS00My4gUmVsYWNpw7NuIGRlIGNvbHVtbmFzJyxodG1sOmA8cD5BLiBNaWNoZWxzb24tTW9ybGV5IHwgKCA8aW5wdXQgZGF0YS1xPSI0MSIgZGF0YS1hbnN3ZXI9ImMiIGNsYXNzPSJmaWxsLWlucHV0IGNvbC1pbnB1dCI+ICkgVGVvcsOtYSBvbmR1bGF0b3JpYTwvcD48cD5CLiBNYXh3ZWxsIHwgKCA8aW5wdXQgZGF0YS1xPSI0MiIgZGF0YS1hbnN3ZXI9ImIiIGNsYXNzPSJmaWxsLWlucHV0IGNvbC1pbnB1dCI+ICkgT25kYXMgZWxlY3Ryb21hZ27DqXRpY2FzPC9wPjxwPkMuIEh1eWdlbnMgfCAoIDxpbnB1dCBkYXRhLXE9IjQzIiBkYXRhLWFuc3dlcj0iYSIgY2xhc3M9ImZpbGwtaW5wdXQgY29sLWlucHV0Ij4gKSBFeHBlcmltZW50byByZWxhY2lvbmFkbyBjb24gZWwgw6l0ZXI8L3A+YH0sCiAgICAgIHt0aXRsZTonNDQtNDcuIEFuYWdyYW1hcyDDs3B0aWNvcycsaHRtbDpgPHA+NDQuIFpVTDogPGlucHV0IGRhdGEtcT0iNDQiIGRhdGEtYW5zd2VyPSJsdXoiIGNsYXNzPSJmaWxsLWlucHV0Ij48L3A+PHA+NDUuIEFNSVJTUDogPGlucHV0IGRhdGEtcT0iNDUiIGRhdGEtYW5zd2VyPSJwcmlzbWEiIGNsYXNzPSJmaWxsLWlucHV0Ij48L3A+PHA+NDYuIE9KRlRPTjogPGlucHV0IGRhdGEtcT0iNDYiIGRhdGEtYW5zd2VyPSJmb3RvbiIgY2xhc3M9ImZpbGwtaW5wdXQiPjwvcD48cD40Ny4gRUVUTE5FOiA8aW5wdXQgZGF0YS1xPSI0NyIgZGF0YS1hbnN3ZXI9ImxlbnRlIiBjbGFzcz0iZmlsbC1pbnB1dCI+PC9wPmB9LAogICAgICB7dGl0bGU6JzQ4LTUwLiBBY2VydGlqb3MgZGUgw7NwdGljYScsaHRtbDpgPHA+NDguIOKAnFNveSBpbnZpc2libGUsIHBlcm8gY2FsaWVudG8gdHVzIG1hbm9zIGFudGUgdW5hIGhvZ3VlcmHigJ0uIFI6IDxpbnB1dCBkYXRhLXE9IjQ4IiBkYXRhLWFuc3dlcj0iaW5mcmFycm9qYSIgY2xhc3M9ImZpbGwtaW5wdXQiIHN0eWxlPSJ3aWR0aDoyMjBweCI+PC9wPjxwPjQ5LiDigJxQaW50byBzaWV0ZSBjb2xvcmVzIGVuIGVsIGNpZWxvIGRlc3B1w6lzIGRlIGxhIGxsdXZpYeKAnS4gUjogPGlucHV0IGRhdGEtcT0iNDkiIGRhdGEtYW5zd2VyPSJhcmNvaXJpcyIgY2xhc3M9ImZpbGwtaW5wdXQiIHN0eWxlPSJ3aWR0aDoyMjBweCI+PC9wPjxwPjUwLiDigJxUZSBpbWl0byBjdWFuZG8gdGUgcG9uZXMgZnJlbnRlIGEgbcOt4oCdLiBSOiA8aW5wdXQgZGF0YS1xPSI1MCIgZGF0YS1hbnN3ZXI9ImVzcGVqbyIgY2xhc3M9ImZpbGwtaW5wdXQiIHN0eWxlPSJ3aWR0aDoyMjBweCI+PC9wPmB9CiAgICBdOwogICAgZnVuY3Rpb24gbm9ybShzKXtyZXR1cm4gU3RyaW5nKHMpLnRvTG93ZXJDYXNlKCkudHJpbSgpLm5vcm1hbGl6ZSgnTkZEJykucmVwbGFjZSgvW1x1MDMwMC1cdTAzNmZdL2csJycpfQogICAgZnVuY3Rpb24gc2V0UmVzcHVlc3RhKHEsb2spe3Jlc3B1ZXN0YXNbcV09b2s7YWN0dWFsaXphclB1bnRvcygpfQogICAgZnVuY3Rpb24gYWN0dWFsaXphclB1bnRvcygpe2NvbnN0IHB1bnRvcz1PYmplY3QudmFsdWVzKHJlc3B1ZXN0YXMpLmZpbHRlcihCb29sZWFuKS5sZW5ndGg7ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xpdmVTY29yZScpLnRleHRDb250ZW50PWBQdW50b3M6ICR7cHVudG9zfSAvIDUwYDtyZXR1cm4gcHVudG9zfQogICAgZnVuY3Rpb24gbW92ZXIocGFzbyl7c2xpZGVBY3R1YWwrPXBhc287aWYoc2xpZGVBY3R1YWw+PXNsaWRlcy5sZW5ndGgpc2xpZGVBY3R1YWw9MDtpZihzbGlkZUFjdHVhbDwwKXNsaWRlQWN0dWFsPXNsaWRlcy5sZW5ndGgtMTtjb250ZW5lZG9yLnN0eWxlLnRyYW5zZm9ybT1gdHJhbnNsYXRlWCgtJHtzbGlkZUFjdHVhbCoxMDB9JSlgO2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdzbGlkZUNvdW50ZXInKS50ZXh0Q29udGVudD1gJHtzbGlkZUFjdHVhbCsxfSAvICR7c2xpZGVzLmxlbmd0aH1gfQogICAgZnVuY3Rpb24gcmVzcG9uZGVyTUMoYnRuLHEsaWR4LGNvcnJlY3Qpe2J0bi5wYXJlbnRFbGVtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ2J1dHRvbicpLmZvckVhY2goYj0+e2IuY2xhc3NMaXN0LnJlbW92ZSgnY29ycmVjdCcsJ2luY29ycmVjdCcpO2IuZGlzYWJsZWQ9dHJ1ZX0pO2J0bi5jbGFzc0xpc3QuYWRkKGlkeD09PWNvcnJlY3Q/J2NvcnJlY3QnOidpbmNvcnJlY3QnKTtzZXRSZXNwdWVzdGEocSxpZHg9PT1jb3JyZWN0KX0KICAgIGZ1bmN0aW9uIHJlc3BvbmRlckZWKGJ0bixxLHZhbCxjb3JyZWN0KXtidG4ucGFyZW50RWxlbWVudC5xdWVyeVNlbGVjdG9yQWxsKCdidXR0b24nKS5mb3JFYWNoKGI9PntiLmNsYXNzTGlzdC5yZW1vdmUoJ3NlbGVjdGVkLXYnLCdzZWxlY3RlZC1mJyk7Yi5kaXNhYmxlZD10cnVlfSk7YnRuLmNsYXNzTGlzdC5hZGQodmFsPydzZWxlY3RlZC12Jzonc2VsZWN0ZWQtZicpO3NldFJlc3B1ZXN0YShxLHZhbD09PWNvcnJlY3QpfQogICAgZnVuY3Rpb24gZXZhbHVhcklucHV0KGlucHV0KXtjb25zdCBvaz1ub3JtKGlucHV0LnZhbHVlKT09PW5vcm0oaW5wdXQuZGF0YXNldC5hbnN3ZXIpO2lucHV0LmNsYXNzTGlzdC50b2dnbGUoJ2lzLWNvcnJlY3QnLG9rKTtpbnB1dC5jbGFzc0xpc3QudG9nZ2xlKCdpcy13cm9uZycsIW9rICYmIGlucHV0LnZhbHVlLnRyaW0oKSE9PScnKTtzZXRSZXNwdWVzdGEoaW5wdXQuZGF0YXNldC5xLG9rKX0KICAgIGZ1bmN0aW9uIGNhbGN1bGFyUmVzdWx0YWRvKCl7Y29uc3QgcHVudG9zPWFjdHVhbGl6YXJQdW50b3MoKTtjb25zdCBwcm9tPShwdW50b3MvNSkudG9GaXhlZCgxKTtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncmVzdWx0YWRvJykudGV4dENvbnRlbnQ9YFJlc3VsdGFkbzogJHtwdW50b3N9IC8gNTAgPSAke3Byb219IC8gMTBgfQoKICAgIGxldCBsYWJNb2RvPSdyZWZsZXhpb24nOwogICAgZnVuY3Rpb24gbW9zdHJhckxhYihtb2RvLGJ0bil7CiAgICAgIGxhYk1vZG89bW9kbzsKICAgICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLmxhYi1idG4nKS5mb3JFYWNoKGI9PmIuY2xhc3NMaXN0LnJlbW92ZSgnYWN0aXZlJykpOwogICAgICBidG4uY2xhc3NMaXN0LmFkZCgnYWN0aXZlJyk7CiAgICAgIGFjdHVhbGl6YXJMYWIoKTsKICAgIH0KICAgIGZ1bmN0aW9uIGFjdHVhbGl6YXJMYWIoKXsKICAgICAgY29uc3Qgc3RhZ2U9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xhYlN0YWdlJyksc2xpZGVyPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsYWJTbGlkZXInKSxyb3c9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xhYlNsaWRlclJvdycpLGxhYmVsPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsYWJTbGlkZXJMYWJlbCcpLHZhbHVlPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsYWJTbGlkZXJWYWx1ZScpLG5vdGU9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xhYk5vdGUnKTsKICAgICAgaWYoIXN0YWdlfHwhc2xpZGVyKXJldHVybjsKICAgICAgbGV0IHY9TnVtYmVyKHNsaWRlci52YWx1ZSk7CiAgICAgIHJvdy5zdHlsZS5kaXNwbGF5PSdmbGV4JzsKICAgICAgaWYobGFiTW9kbz09PSdyZWZsZXhpb24nKXsKICAgICAgICBzbGlkZXIubWluPTE1OyBzbGlkZXIubWF4PTcwOyBpZih2PDE1fHx2PjcwKXt2PTQyOyBzbGlkZXIudmFsdWU9djt9CiAgICAgICAgdmFsdWUudGV4dENvbnRlbnQ9disnwrAnOyBsYWJlbC50ZXh0Q29udGVudD0nw4FuZ3VsbyBkZSBpbmNpZGVuY2lhOic7CiAgICAgICAgY29uc3QgeDE9MzUwLTE0NSpNYXRoLnNpbih2Kk1hdGguUEkvMTgwKSwgeTE9MjUwLTE0NSpNYXRoLmNvcyh2Kk1hdGguUEkvMTgwKSwgeDI9MzUwKzE0NSpNYXRoLnNpbih2Kk1hdGguUEkvMTgwKSwgeTI9MjUwLTE0NSpNYXRoLmNvcyh2Kk1hdGguUEkvMTgwKTsKICAgICAgICBzdGFnZS5pbm5lckhUTUw9YDxzdmcgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDcwMCAzMzAiPjxsaW5lIHgxPSI3MCIgeTE9IjI1MCIgeDI9IjYzMCIgeTI9IjI1MCIgc3Ryb2tlPSIjNjY2IiBzdHJva2Utd2lkdGg9IjQiLz48bGluZSB4MT0iMzUwIiB5MT0iNTAiIHgyPSIzNTAiIHkyPSIyODUiIHN0cm9rZT0iIzk5OSIgc3Ryb2tlLWRhc2hhcnJheT0iNyA3Ii8+PHBhdGggZD0iTSR7eDF9ICR7eTF9IEwzNTAgMjUwIiBzdHJva2U9IiMxZjZmZWIiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0zNTAgMjUwIEwke3gyfSAke3kyfSIgc3Ryb2tlPSIjZGMzNTQ1IiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiLz48dGV4dCB4PSI5MCIgeT0iNTUiIGZpbGw9IiMxZjZmZWIiIGZvbnQtd2VpZ2h0PSI3MDAiPlJheW8gaW5jaWRlbnRlOiAke3Z9wrA8L3RleHQ+PHRleHQgeD0iNDY1IiB5PSI1NSIgZmlsbD0iI2RjMzU0NSIgZm9udC13ZWlnaHQ9IjcwMCI+UmF5byByZWZsZWphZG86ICR7dn3CsDwvdGV4dD48dGV4dCB4PSIzNjUiIHk9IjE1MCIgZmlsbD0iIzU1NSI+Tm9ybWFsPC90ZXh0Pjx0ZXh0IHg9IjI5MCIgeT0iMjg1IiBmaWxsPSIjNkYxRDQ2IiBmb250LXdlaWdodD0iNzAwIj5Fc3Blam8gcGxhbm88L3RleHQ+PC9zdmc+YDsKICAgICAgICBub3RlLnRleHRDb250ZW50PSdMZXkgZGUgbGEgcmVmbGV4acOzbjogZWwgw6FuZ3VsbyBkZSBpbmNpZGVuY2lhIGVzIGlndWFsIGFsIMOhbmd1bG8gZGUgcmVmbGV4acOzbiwgbWVkaWRvcyByZXNwZWN0byBhIGxhIG5vcm1hbC4nOwogICAgICB9ZWxzZSBpZihsYWJNb2RvPT09J3JlZnJhY2Npb24nKXsKICAgICAgICBzbGlkZXIubWluPTIwOyBzbGlkZXIubWF4PTcwOyBpZih2PDIwfHx2PjcwKXt2PTQ1OyBzbGlkZXIudmFsdWU9djt9CiAgICAgICAgdmFsdWUudGV4dENvbnRlbnQ9disnwrAnOyBsYWJlbC50ZXh0Q29udGVudD0nw4FuZ3VsbyBkZSBpbmNpZGVuY2lhOic7CiAgICAgICAgY29uc3Qgcj1NYXRoLnJvdW5kKE1hdGguYXNpbihNYXRoLnNpbih2Kk1hdGguUEkvMTgwKS8xLjUwKSoxODAvTWF0aC5QSSk7CiAgICAgICAgY29uc3QgeGk9MzUwLTE0NSpNYXRoLnNpbih2Kk1hdGguUEkvMTgwKSwgeWk9MTY1LTE0NSpNYXRoLmNvcyh2Kk1hdGguUEkvMTgwKSwgeHI9MzUwKzE0NSpNYXRoLnNpbihyKk1hdGguUEkvMTgwKSwgeXI9MTY1KzE0NSpNYXRoLmNvcyhyKk1hdGguUEkvMTgwKTsKICAgICAgICBzdGFnZS5pbm5lckhUTUw9YDxzdmcgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDcwMCAzMzAiPjxyZWN0IHg9IjAiIHk9IjE2NSIgd2lkdGg9IjcwMCIgaGVpZ2h0PSIxNjUiIGZpbGw9IiNkYmVhZmUiIG9wYWNpdHk9Ii42NSIvPjxsaW5lIHgxPSIwIiB5MT0iMTY1IiB4Mj0iNzAwIiB5Mj0iMTY1IiBzdHJva2U9IiM2RjFENDYiIHN0cm9rZS13aWR0aD0iMyIvPjxsaW5lIHgxPSIzNTAiIHkxPSIzNSIgeDI9IjM1MCIgeTI9IjMwMCIgc3Ryb2tlPSIjNzc3IiBzdHJva2UtZGFzaGFycmF5PSI3IDciLz48cGF0aCBkPSJNJHt4aX0gJHt5aX0gTDM1MCAxNjUiIHN0cm9rZT0iIzFmNmZlYiIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTM1MCAxNjUgTCR7eHJ9ICR7eXJ9IiBzdHJva2U9IiNkYzM1NDUiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIvPjx0ZXh0IHg9IjYwIiB5PSI0NSIgZmlsbD0iIzFmNmZlYiIgZm9udC13ZWlnaHQ9IjcwMCI+QWlyZTogbuKJiDE8L3RleHQ+PHRleHQgeD0iNjAiIHk9IjI5NSIgZmlsbD0iIzZGMUQ0NiIgZm9udC13ZWlnaHQ9IjcwMCI+VmlkcmlvOiBu4omIMS41PC90ZXh0Pjx0ZXh0IHg9IjQ3MCIgeT0iMjYwIiBmaWxsPSIjZGMzNTQ1IiBmb250LXdlaWdodD0iNzAwIj7DgW5ndWxvIHJlZnJhY3RhZG86ICR7cn3CsDwvdGV4dD48L3N2Zz5gOwogICAgICAgIG5vdGUudGV4dENvbnRlbnQ9J1JlZnJhY2Npw7NuOiBhbCBwYXNhciBkZWwgYWlyZSBhbCB2aWRyaW8sIGxhIGx1eiBzZSBhY2VyY2EgYSBsYSBub3JtYWwgcG9ycXVlIGRpc21pbnV5ZSBzdSB2ZWxvY2lkYWQuJzsKICAgICAgfWVsc2UgaWYobGFiTW9kbz09PSdsZW50ZXMnKXsKICAgICAgICBzbGlkZXIubWluPS02MDsgc2xpZGVyLm1heD02MDsgaWYodjwtNjB8fHY+NjApe3Y9MDsgc2xpZGVyLnZhbHVlPXY7fQogICAgICAgIHZhbHVlLnRleHRDb250ZW50PXY9PT0wPydsZW50ZSBjb252ZXJnZW50ZSc6KHY8MD8nbcOhcyBkaXZlcmdlbnRlJzonbcOhcyBjb252ZXJnZW50ZScpOyBsYWJlbC50ZXh0Q29udGVudD0nVGlwby9pbnRlbnNpZGFkIGRlIGxlbnRlOic7CiAgICAgICAgY29uc3QgY29udj12Pj0wOwogICAgICAgIHN0YWdlLmlubmVySFRNTD1gPHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB2aWV3Qm94PSIwIDAgNzAwIDMzMCI+PGxpbmUgeDE9IjYwIiB5MT0iMTY1IiB4Mj0iNjQwIiB5Mj0iMTY1IiBzdHJva2U9IiNhYWEiIHN0cm9rZS13aWR0aD0iMiIvPiR7Y29udj8nPHBhdGggZD0iTTM0MCA1NSBRMzk1IDE2NSAzNDAgMjc1IFEzMDUgMTY1IDM0MCA1NSIgZmlsbD0iI2RiZWFmZSIgc3Ryb2tlPSIjNkYxRDQ2IiBzdHJva2Utd2lkdGg9IjUiLz4nOic8cGF0aCBkPSJNMzEwIDU1IFEzNjAgMTY1IDMxMCAyNzUgTTM5MCA1NSBRMzQwIDE2NSAzOTAgMjc1IiBmaWxsPSJub25lIiBzdHJva2U9IiM2RjFENDYiIHN0cm9rZS13aWR0aD0iNSIvPid9PGxpbmUgeDE9IjcwIiB5MT0iMTA1IiB4Mj0iMzQwIiB5Mj0iMTM1IiBzdHJva2U9IiMxZjZmZWIiIHN0cm9rZS13aWR0aD0iNCIvPjxsaW5lIHgxPSI3MCIgeTE9IjE2NSIgeDI9IjM0MCIgeTI9IjE2NSIgc3Ryb2tlPSIjMWY2ZmViIiBzdHJva2Utd2lkdGg9IjQiLz48bGluZSB4MT0iNzAiIHkxPSIyMjUiIHgyPSIzNDAiIHkyPSIxOTUiIHN0cm9rZT0iIzFmNmZlYiIgc3Ryb2tlLXdpZHRoPSI0Ii8+JHtjb252Pyc8bGluZSB4MT0iMzQwIiB5MT0iMTM1IiB4Mj0iNTg1IiB5Mj0iMTY1IiBzdHJva2U9IiNkYzM1NDUiIHN0cm9rZS13aWR0aD0iNCIvPjxsaW5lIHgxPSIzNDAiIHkxPSIxNjUiIHgyPSI1ODUiIHkyPSIxNjUiIHN0cm9rZT0iI2RjMzU0NSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PGxpbmUgeDE9IjM0MCIgeTE9IjE5NSIgeDI9IjU4NSIgeTI9IjE2NSIgc3Ryb2tlPSIjZGMzNTQ1IiBzdHJva2Utd2lkdGg9IjQiLz48Y2lyY2xlIGN4PSI1ODUiIGN5PSIxNjUiIHI9IjYiIGZpbGw9IiNENEFGMzciLz48dGV4dCB4PSI1NjAiIHk9IjE0NSIgZmlsbD0iIzZGMUQ0NiIgZm9udC13ZWlnaHQ9IjcwMCI+Rm9jbzwvdGV4dD4nOic8bGluZSB4MT0iMzQwIiB5MT0iMTM1IiB4Mj0iNTgwIiB5Mj0iODAiIHN0cm9rZT0iI2RjMzU0NSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PGxpbmUgeDE9IjM0MCIgeTE9IjE2NSIgeDI9IjU4MCIgeTI9IjE2NSIgc3Ryb2tlPSIjZGMzNTQ1IiBzdHJva2Utd2lkdGg9IjQiLz48bGluZSB4MT0iMzQwIiB5MT0iMTk1IiB4Mj0iNTgwIiB5Mj0iMjUwIiBzdHJva2U9IiNkYzM1NDUiIHN0cm9rZS13aWR0aD0iNCIvPjx0ZXh0IHg9IjUxMCIgeT0iNjUiIGZpbGw9IiM2RjFENDYiIGZvbnQtd2VpZ2h0PSI3MDAiPlJheW9zIHNlcGFyYWRvczwvdGV4dD4nfTwvc3ZnPmA7CiAgICAgICAgbm90ZS50ZXh0Q29udGVudD1jb252PydMZW50ZSBjb252ZXJnZW50ZToganVudGEgcmF5b3MgcGFyYWxlbG9zIGhhY2lhIHVuIGZvY28uJzonTGVudGUgZGl2ZXJnZW50ZTogc2VwYXJhIHJheW9zIHBhcmFsZWxvcyBjb21vIHNpIHZpbmllcmFuIGRlIHVuIGZvY28gdmlydHVhbC4nOwogICAgICB9ZWxzZXsKICAgICAgICByb3cuc3R5bGUuZGlzcGxheT0nbm9uZSc7CiAgICAgICAgc3RhZ2UuaW5uZXJIVE1MPSc8ZGl2IGNsYXNzPSJlc3BlY3Ryby1jb250YWluZXIiIHN0eWxlPSJoZWlnaHQ6Mjg1cHg7d2lkdGg6OTAlIj48ZGl2IGNsYXNzPSJvbmRhIj48L2Rpdj48ZGl2IHN0eWxlPSJkaXNwbGF5OmZsZXg7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47d2lkdGg6ODUlO2ZvbnQtc2l6ZToxcmVtIj48c3Bhbj5WaW9sZXRhPGJyPuKJiCAzODAgbm08L3NwYW4+PHNwYW4+QXp1bDwvc3Bhbj48c3Bhbj5WZXJkZTwvc3Bhbj48c3Bhbj5BbWFyaWxsbzwvc3Bhbj48c3Bhbj5Sb2pvPGJyPuKJiCA3MDAgbm08L3NwYW4+PC9kaXY+PHAgc3R5bGU9Im1hcmdpbi10b3A6MjhweDt0ZXh0LWFsaWduOmNlbnRlciI+TGEgbHV6IGJsYW5jYSBwdWVkZSBzZXBhcmFyc2UgZW4gY29sb3JlcyBtZWRpYW50ZSBkaXNwZXJzacOzbiBlbiB1biBwcmlzbWEuPC9wPjwvZGl2Pic7CiAgICAgICAgbm90ZS50ZXh0Q29udGVudD0nRXNwZWN0cm8gdmlzaWJsZTogZXMgbGEgcGFydGUgZGUgbGEgcmFkaWFjacOzbiBlbGVjdHJvbWFnbsOpdGljYSBxdWUgcHVlZGUgZGV0ZWN0YXIgZWwgb2pvIGh1bWFuby4nOwogICAgICB9CiAgICB9CiAgICBmdW5jdGlvbiByZW5kZXIoKXsKICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ21jcUJvZHknKS5pbm5lckhUTUw9bWNxLm1hcCgobSxpKT0+YDx0cj48dGQ+JHtpKzF9PC90ZD48dGQ+JHttWzBdfTwvdGQ+PHRkPiR7bVsxXS5tYXAoKG9wLGopPT5gPGJ1dHRvbiBjbGFzcz0ib3B0aW9uLWJ0biIgb25jbGljaz0icmVzcG9uZGVyTUModGhpcywke2krMX0sJHtqfSwke21bMl19KSI+JHtTdHJpbmcuZnJvbUNoYXJDb2RlKDk3K2opfSkgJHtvcH08L2J1dHRvbj5gKS5qb2luKCcnKX08L3RkPjwvdHI+YCkuam9pbignJyk7CiAgICAgIGNvbnN0IG1pZD1NYXRoLmNlaWwoZnYubGVuZ3RoLzIpO2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdmdkdyaWQnKS5pbm5lckhUTUw9W2Z2LnNsaWNlKDAsbWlkKSxmdi5zbGljZShtaWQpXS5tYXAoKGNvbCxjKT0+YDxkaXY+JHtjb2wubWFwKChpdGVtLGspPT57Y29uc3QgcT0xNitjKm1pZCtrO3JldHVybiBgPGRpdiBjbGFzcz0iZnYtaXRlbSI+PGRpdiBjbGFzcz0iZnYtY2hvaWNlIj48YnV0dG9uIGNsYXNzPSJmdi1taW5pIiBvbmNsaWNrPSJyZXNwb25kZXJGVih0aGlzLCR7cX0sdHJ1ZSwke2l0ZW1bMV19KSI+VjwvYnV0dG9uPjxidXR0b24gY2xhc3M9ImZ2LW1pbmkiIG9uY2xpY2s9InJlc3BvbmRlckZWKHRoaXMsJHtxfSxmYWxzZSwke2l0ZW1bMV19KSI+RjwvYnV0dG9uPjwvZGl2PiR7cX0uICR7aXRlbVswXX08L2Rpdj5gfSkuam9pbignJyl9PC9kaXY+YCkuam9pbignJyk7CiAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdmaWxsV3JhcCcpLmlubmVySFRNTD1maWxscy5tYXAoKGYsaSk9PmA8ZGl2IGNsYXNzPSJmaWxsLWl0ZW0iPiR7ZlswXX0gPGlucHV0IGRhdGEtcT0iJHszMStpfSIgZGF0YS1hbnN3ZXI9IiR7ZlsxXX0iIGNsYXNzPSJmaWxsLWlucHV0Ij4uPC9kaXY+YCkuam9pbignJyk7CiAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjcmVhdGl2ZVdyYXAnKS5pbm5lckhUTUw9Y3JlYXRpdmUubWFwKChjLGkpPT5gPGRpdiBjbGFzcz0iaW1hZ2luYS1ib3giICR7aT09PTI/J3N0eWxlPSJncmlkLWNvbHVtbjpzcGFuIDIiJzonJ30+PGgzPiR7Yy50aXRsZX08L2gzPiR7Yy5odG1sfTwvZGl2PmApLmpvaW4oJycpOwogICAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcuZmlsbC1pbnB1dCcpLmZvckVhY2goaW5wPT5pbnAuYWRkRXZlbnRMaXN0ZW5lcignY2hhbmdlJywoKT0+ZXZhbHVhcklucHV0KGlucCkpKTsKICAgIH0KICAgIGlmKGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdtY3FCb2R5JykpIHJlbmRlcigpOwogICAgaWYoZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xhYlN0YWdlJykpIGFjdHVhbGl6YXJMYWIoKTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdzbGlkZUNvdW50ZXInKS50ZXh0Q29udGVudD1gJHtzbGlkZUFjdHVhbCsxfSAvICR7c2xpZGVzLmxlbmd0aH1gOwogICAgZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcigna2V5ZG93bicsZT0+e2lmKGUua2V5PT09J0Fycm93UmlnaHQnKW1vdmVyKDEpO2lmKGUua2V5PT09J0Fycm93TGVmdCcpbW92ZXIoLTEpfSk7CiAgPC9zY3JpcHQ+CjwvYm9keT4KPC9odG1sPgo=";
+    function openEmbeddedQuizHtml(base64){
+      try{
+        const binary = atob(base64);
+        const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+        const blob = new Blob([bytes], {type:'text/html;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const nueva = window.open(url, '_blank');
+        if(!nueva){ window.location.href = url; return; }
+        setTimeout(() => URL.revokeObjectURL(url), 120000);
+      }catch(err){
+        console.error(err);
+        const dataUrl = 'data:text/html;charset=utf-8;base64,' + base64;
+        const nueva = window.open(dataUrl, '_blank');
+        if(!nueva) window.location.href = dataUrl;
+      }
+    }
+    function abrirCuestionario(){
+      openEmbeddedQuizHtml(quizBase64);
+    }
+
+  </script>
+</body>
+</html>
